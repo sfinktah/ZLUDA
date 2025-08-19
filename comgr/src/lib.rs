@@ -16,6 +16,8 @@ use std::{
     iter,
     sync::atomic::{AtomicU64, Ordering},
 };
+use chrono::Local;
+
 
 #[cfg(windows)]
 static CODE_OBJECT_VERSION_FLAG: &'static [u8] = b"code_object_v4\0";
@@ -316,9 +318,18 @@ impl Comgr {
                 ]
             }
         };
+
         if self.2 == 1 {
-            eprintln!("Compilation is in progress. Please wait...");
+            // Fancy message with ANSI colors and time
+            let time_str = Local::now().format("%H:%M:%S").to_string(); // Get the current time as HH:MM:SS
+            eprintln!(
+                "\x1b[1;34m[{}]\x1b[0m \x1b[1;31m{}\x1b[0m \x1b[1;32m{}\x1b[0m",
+                time_str,
+                "Compilation is in progress...",
+                "sfinktah made this"
+            );
         }
+
         let relocatable = self.do_action(
             ActionKind::CodegenBcToRelocatable,
             bc_linking_output,
@@ -337,13 +348,6 @@ impl Comgr {
                             CStr::from_bytes_with_nul_unchecked(b"-amdgpu-internalize-symbols\0"),
                             // TODO: This emits scratch_ instead of buffer_ instructions
                             // for stack spills&fills, measure impact
-                            // CStr::from_bytes_with_nul_unchecked(b"-Xclang\0"),
-                            // CStr::from_bytes_with_nul_unchecked(b"-target-feature\0"),
-                            // CStr::from_bytes_with_nul_unchecked(b"-Xclang\0"),
-                            // CStr::from_bytes_with_nul_unchecked(b"+enable-flat-scratch\0"),
-                            // Useful for debugging miscompilations
-                            // CStr::from_bytes_with_nul_unchecked(b"-mllvm\0"),
-                            // CStr::from_bytes_with_nul_unchecked(b"-opt-bisect-limit=-1\0"),
                         ]
                     }
                     .into_iter(),

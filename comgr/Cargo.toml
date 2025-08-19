@@ -13,3 +13,4 @@ rocm5 = ["hip_common/rocm5"]
 libloading = "0.8"
 hip_common = { path = "../hip_common" }
 itertools = "0.10.5"
+chrono = "0.4"
